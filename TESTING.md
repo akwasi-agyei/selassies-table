@@ -1,23 +1,44 @@
 # Reservation API test note
 
-Run `mvn test` at the repository root with JDK 21. The local run with Maven
-3.10.1 passed all 20 cases with no failures, errors or skips. The 13 starter
-tests remain unchanged. Each MockMvc case starts with the starter fixtures.
+Run `mvn clean verify` in the project root with JDK 21. The local build with
+Maven 3.10.1 passed 46 cases with no failures, errors or skips. The same
+command runs on pushes and pull requests through GitHub Actions.
 
-The seven new cases in BookingApiTest cover creation and replay, conflicting
-keys and occupied slots, capacity boundaries, input errors and unknown tables,
-edits followed by cancellation and a late retry, and two concurrent scenarios.
+| Suite | Cases | Evidence |
+| --- | ---: | --- |
+| ReservationApiTest | 8 | Original CRUD behaviour, date filtering and errors |
+| TableApiTest | 5 | Original table operations and validation |
+| BookingApiTest | 32 | Retry safety, validation, capacity, conflicts, history and concurrency |
+| OpenApiContractTest | 1 | Generated response codes, error schemas, Location headers and agreement with openapi.json |
 
-The replay test checks the exact response body and Location, counts the active
-bookings for the date and checks the creation history. The cancellation test
-checks the snapshots in order and confirms that a late retry leaves the
-reservation cancelled. Concurrent requests start at a barrier. With one key
-they return 201 and 200. With different keys they return 201 and 409. Both
-cases leave one booking and one creation event.
+## What the checks prove
 
-The tests simulate a dropped response by resending the request. They do not
-simulate a network outage, sustained load, multiple servers or a race with a
-table edit. History and retry protection do not survive a process restart.
-The generated Swagger UI was checked locally. The submitted OpenAPI file
-also documents the legacy creation and deletion statuses that the starter's
-generated description omitted.
+The original 13 tests are unchanged. Booking tests reset the application
+context between cases. A simulated lost response leads to the same ID, body
+and Location, with one active booking and one creation event. Changing JSON
+property order still replays the receipt. Edits and cancellations remain in
+history, and a late retry cannot overwrite the current state.
+
+The fractional-size regression sends 2.9 to a two-seat table, checks the
+field error, then books two seats with the same key. Other cases cover
+invalid keys, repeated headers, blank contact details, invalid dates, time
+precision and an existing booking with seconds in the same minute.
+
+Concurrent calls start at a barrier. Identical keys yield 201 and 200.
+Different keys for the same slot yield 201 and 409. Each pair leaves one
+booking. A concurrent seat reduction can precede the booking or follow it.
+The test verifies the receipt, history and retry outcome for the observed order.
+
+## Checking an API change
+
+The contract test writes the generated document to `target/openapi.json`
+before comparing it with the submission. If an intentional change causes a
+difference, review the generated file against actual responses, update
+`openapi.json` and rerun verification. Never edit only the exported file.
+
+## Limits
+
+MockMvc simulates a retry by sending another request. It does not reproduce
+an actual network failure. The concurrency tests sample possible schedules.
+They do not establish performance under sustained load or correctness across
+multiple instances. All data and retry keys reset when the process stops.

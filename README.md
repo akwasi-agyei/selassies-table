@@ -1,14 +1,9 @@
 # Selassie's Table: Reservations API
 
-Starter repository for the **Spring Web Fundamentals** applied lab. Read the lab
-brief alongside this repository; it explains the business, what you must deliver,
-and how your work is assessed.
-
-## What this is
-
-The working, layered Spring Boot API (Spring Boot 4.1, JDK 21) that Selassie's Table's
-booking app uses today: controller, service and repository layers, request and response
-DTOs with validation, and a global error handler. It stores data in memory. Restarting restores the starter fixtures and clears reservation history and retry keys. Run a single instance for the lab.
+This Spring Boot 4.1 API manages restaurant tables and reservations. A diner
+can safely retry a booking after a timeout, and staff can still use the original
+CRUD endpoints. The lab uses a single running instance with in-memory storage.
+Restarting restores the starter fixtures and clears all changes and retry keys.
 
 ## Running it
 
@@ -16,18 +11,19 @@ Needs JDK 21 and Maven.
 
 ```bash
 mvn spring-boot:run      # starts the API on http://localhost:8080
-mvn test                 # runs the existing tests
+mvn clean verify         # run separately to test and package the API
 ```
 
 The API description is at `http://localhost:8080/swagger-ui.html`.
 
-## The endpoints today
+## Endpoints
 
 | Method | Path | What it does |
 | --- | --- | --- |
 | GET | `/api/tables` | List the tables |
 | GET | `/api/tables/{id}` | Fetch one table |
 | POST | `/api/tables` | Add a table |
+| POST | `/api/tables/{tableId}/reservations` | Reserve with retry protection |
 | PUT | `/api/tables/{id}` | Change a table |
 | DELETE | `/api/tables/{id}` | Remove a table |
 | GET | `/api/reservations` | List reservations (optional `?date=YYYY-MM-DD`) |
@@ -36,19 +32,15 @@ The API description is at `http://localhost:8080/swagger-ui.html`.
 | PUT | `/api/reservations/{id}` | Change a reservation |
 | DELETE | `/api/reservations/{id}` | Cancel a reservation |
 
-The booking app depends on these endpoints, and the existing tests describe how they
-behave today. Both must still hold when you are done.
-
-## What to hand in
-
-See the lab brief. You will talk through your work in a live review.
-
 ## Retry-safe reservations
 
 Use `POST /api/tables/{tableId}/reservations` for new bookings. The existing
 `POST /api/reservations` still works without a key and retains its original
 rules. It can still create overlaps. The new endpoint checks active bookings
-from both routes.
+from both routes. Choose a whole minute in restaurant local time. An existing
+reservation at 19:30:45 blocks 19:30 for that table and date. New bookings
+reject nonzero seconds and fractions. Send partySize as a positive JSON
+integer. A value like 2.9 returns 400 and leaves the key and slot available.
 
 Run this twice against a fresh server to simulate losing a confirmation.
 
@@ -68,14 +60,21 @@ client, generate a fresh random key for each booking and retain it on timeout.
 After a timeout, checking availability first would reject a diner's own
 successful booking. The service looks up the original confirmation first.
 It compares the parsed details and table ID so reordering JSON properties
-does not change the result. It serializes reservation writes on one service
-instance. This trades some throughput for a simple guarantee that two
-simultaneous requests cannot both pass the availability check.
+does not change the result. Both services lock the same table
+repository during writes. A seat change or deletion therefore cannot slip
+between the capacity check and saving a reservation. If a booking succeeds
+before a seat change, a retry still returns the original confirmation.
+Serializing writes limits throughput but keeps the decision atomic within
+one application instance.
 
 The repository keeps timestamped snapshots on each creation, edit and
 cancellation. The original confirmation stays separate from the active
 booking. A late retry cannot undo an edit or cancellation. Memory use grows
 with booking activity and the history lasts only for the current process.
+A receipt references the original snapshot. Expiring it could turn a late retry
+into a second booking after cancellation. For that reason the lab retains all
+receipts and events for the run. Recovering after restart or bounding memory
+without losing history would require durable storage outside this lab.
 
 ### Additional improvement
 
