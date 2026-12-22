@@ -1,140 +1,126 @@
 {
-  "openapi": "3.1.0",
-  "info": {
-    "title": "Selassie’s Table Reservations API",
-    "version": "1.0.0"
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "Selassie's Table Reservations API",
+    "version" : "1.0.0"
   },
-  "servers": [
-    {
-      "url": "http://localhost:8080"
-    }
-  ],
-  "paths": {
-    "/api/tables/{id}": {
-      "get": {
-        "tags": [
-          "table-controller"
-        ],
-        "operationId": "get",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
+  "servers" : [ {
+    "url" : "/"
+  } ],
+  "paths" : {
+    "/api/tables/{id}" : {
+      "get" : {
+        "tags" : [ "table-controller" ],
+        "operationId" : "get",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
           }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TableResponse"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TableResponse"
                 }
               }
             }
           },
-          "404": {
-            "description": "Unknown resource",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
+          "404" : {
+            "description" : "Unknown resource",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
                 }
               }
             }
           }
         }
       },
-      "put": {
-        "tags": [
-          "table-controller"
-        ],
-        "operationId": "update",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
+      "put" : {
+        "tags" : [ "table-controller" ],
+        "operationId" : "update",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
           }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TableRequest"
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TableRequest"
               }
             }
           },
-          "required": true
+          "required" : true
         },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TableResponse"
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TableResponse"
                 }
               }
             }
           },
-          "404": {
-            "description": "Unknown resource",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
+          "400" : {
+            "description" : "Request validation failed",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
                 }
               }
             }
           },
-          "400": {
-            "description": "Request validation failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
+          "404" : {
+            "description" : "Unknown resource",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
                 }
               }
             }
           }
         }
       },
-      "delete": {
-        "tags": [
-          "table-controller"
-        ],
-        "operationId": "delete",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
+      "delete" : {
+        "tags" : [ "table-controller" ],
+        "operationId" : "delete",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
           }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
           },
-          "404": {
-            "description": "Unknown resource",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
+          "404" : {
+            "description" : "Unknown resource",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
                 }
               }
             }
@@ -142,131 +128,119 @@
         }
       }
     },
-    "/api/reservations/{id}": {
-      "get": {
-        "tags": [
-          "reservation-controller"
-        ],
-        "operationId": "get_1",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
+    "/api/reservations/{id}" : {
+      "get" : {
+        "tags" : [ "reservation-controller" ],
+        "operationId" : "get_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
           }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReservationResponse"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReservationResponse"
                 }
               }
             }
           },
-          "404": {
-            "description": "Unknown resource",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
+          "404" : {
+            "description" : "Unknown resource",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
                 }
               }
             }
           }
         }
       },
-      "put": {
-        "tags": [
-          "reservation-controller"
-        ],
-        "operationId": "update_1",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
+      "put" : {
+        "tags" : [ "reservation-controller" ],
+        "operationId" : "update_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
           }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReservationRequest"
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReservationRequest"
               }
             }
           },
-          "required": true
+          "required" : true
         },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReservationResponse"
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReservationResponse"
                 }
               }
             }
           },
-          "404": {
-            "description": "Unknown resource",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
+          "400" : {
+            "description" : "Request validation failed",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
                 }
               }
             }
           },
-          "400": {
-            "description": "Request validation failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
+          "404" : {
+            "description" : "Unknown resource",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
                 }
               }
             }
           }
         }
       },
-      "delete": {
-        "tags": [
-          "reservation-controller"
-        ],
-        "operationId": "delete_1",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
+      "delete" : {
+        "tags" : [ "reservation-controller" ],
+        "operationId" : "delete_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
           }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
           },
-          "404": {
-            "description": "Unknown resource",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
+          "404" : {
+            "description" : "Unknown resource",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
                 }
               }
             }
@@ -274,21 +248,19 @@
         }
       }
     },
-    "/api/tables": {
-      "get": {
-        "tags": [
-          "table-controller"
-        ],
-        "operationId": "list",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/TableResponse"
+    "/api/tables" : {
+      "get" : {
+        "tags" : [ "table-controller" ],
+        "operationId" : "list",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TableResponse"
                   }
                 }
               }
@@ -296,47 +268,45 @@
           }
         }
       },
-      "post": {
-        "tags": [
-          "table-controller"
-        ],
-        "operationId": "create",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TableRequest"
+      "post" : {
+        "tags" : [ "table-controller" ],
+        "operationId" : "create",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TableRequest"
               }
             }
           },
-          "required": true
+          "required" : true
         },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TableResponse"
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "headers" : {
+              "Location" : {
+                "style" : "simple",
+                "schema" : {
+                  "type" : "string",
+                  "format" : "uri"
                 }
               }
             },
-            "headers": {
-              "Location": {
-                "style": "simple",
-                "schema": {
-                  "type": "string",
-                  "format": "uri"
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TableResponse"
                 }
               }
             }
           },
-          "400": {
-            "description": "Request validation failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
+          "400" : {
+            "description" : "Request validation failed",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
                 }
               }
             }
@@ -344,110 +314,105 @@
         }
       }
     },
-    "/api/tables/{tableId}/reservations": {
-      "post": {
-        "tags": [
-          "booking-controller"
-        ],
-        "summary": "Reserve an exact local date and time at a table",
-        "description": "Use one random key per booking. Repeat the same input and key to recover the original confirmation, even after edits or cancellation. Keys reset on restart.",
-        "operationId": "book",
-        "parameters": [
-          {
-            "name": "tableId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64",
-              "minimum": 1
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{1,128}$"
-            }
+    "/api/tables/{tableId}/reservations" : {
+      "post" : {
+        "tags" : [ "booking-controller" ],
+        "summary" : "Reserve a table for a local date and whole minute",
+        "description" : "Use one random key per booking. Repeat the same input and key to recover the original confirmation, even after edits or cancellation. Keys reset on restart.",
+        "operationId" : "book",
+        "parameters" : [ {
+          "name" : "tableId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "minimum" : 1
           }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BookingRequest"
+        }, {
+          "name" : "Idempotency-Key",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[A-Za-z0-9_-]{1,128}$"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BookingRequest"
               }
             }
           },
-          "required": true
+          "required" : true
         },
-        "responses": {
-          "201": {
-            "description": "Reservation created",
-            "headers": {
-              "Location": {
-                "style": "simple",
-                "schema": {
-                  "type": "string",
-                  "format": "uri"
+        "responses" : {
+          "201" : {
+            "description" : "Reservation created",
+            "headers" : {
+              "Location" : {
+                "style" : "simple",
+                "schema" : {
+                  "type" : "string",
+                  "format" : "uri"
                 }
               }
             },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReservationResponse"
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReservationResponse"
                 }
               }
             }
           },
-          "200": {
-            "description": "Original confirmation replayed",
-            "headers": {
-              "Location": {
-                "style": "simple",
-                "schema": {
-                  "type": "string",
-                  "format": "uri"
+          "200" : {
+            "description" : "Original confirmation replayed",
+            "headers" : {
+              "Location" : {
+                "style" : "simple",
+                "schema" : {
+                  "type" : "string",
+                  "format" : "uri"
                 }
               }
             },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReservationResponse"
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReservationResponse"
                 }
               }
             }
           },
-          "400": {
-            "description": "Invalid input or party larger than the table. See fields.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
+          "400" : {
+            "description" : "Invalid input or party larger than the table. See fields.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
                 }
               }
             }
           },
-          "404": {
-            "description": "Unknown table",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
+          "404" : {
+            "description" : "Unknown table",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
                 }
               }
             }
           },
-          "409": {
-            "description": "Slot occupied or key reused for different input",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
+          "409" : {
+            "description" : "Slot occupied or key reused for different input",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
                 }
               }
             }
@@ -455,32 +420,28 @@
         }
       }
     },
-    "/api/reservations": {
-      "get": {
-        "tags": [
-          "reservation-controller"
-        ],
-        "operationId": "list_1",
-        "parameters": [
-          {
-            "name": "date",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "format": "date"
-            }
+    "/api/reservations" : {
+      "get" : {
+        "tags" : [ "reservation-controller" ],
+        "operationId" : "list_1",
+        "parameters" : [ {
+          "name" : "date",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
           }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ReservationResponse"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ReservationResponse"
                   }
                 }
               }
@@ -488,57 +449,55 @@
           }
         }
       },
-      "post": {
-        "tags": [
-          "reservation-controller"
-        ],
-        "operationId": "create_1",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReservationRequest"
+      "post" : {
+        "tags" : [ "reservation-controller" ],
+        "operationId" : "create_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReservationRequest"
               }
             }
           },
-          "required": true
+          "required" : true
         },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReservationResponse"
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "headers" : {
+              "Location" : {
+                "style" : "simple",
+                "schema" : {
+                  "type" : "string",
+                  "format" : "uri"
                 }
               }
             },
-            "headers": {
-              "Location": {
-                "style": "simple",
-                "schema": {
-                  "type": "string",
-                  "format": "uri"
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReservationResponse"
                 }
               }
             }
           },
-          "404": {
-            "description": "Unknown resource",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
+          "400" : {
+            "description" : "Request validation failed",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
                 }
               }
             }
           },
-          "400": {
-            "description": "Request validation failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
+          "404" : {
+            "description" : "Unknown resource",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
                 }
               }
             }
@@ -547,174 +506,161 @@
       }
     }
   },
-  "components": {
-    "schemas": {
-      "TableRequest": {
-        "type": "object",
-        "properties": {
-          "label": {
-            "type": "string",
-            "minLength": 1
+  "components" : {
+    "schemas" : {
+      "TableRequest" : {
+        "type" : "object",
+        "properties" : {
+          "label" : {
+            "type" : "string",
+            "minLength" : 1
           },
-          "seats": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 1
+          "seats" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
           },
-          "area": {
-            "type": "string",
-            "minLength": 1
+          "area" : {
+            "type" : "string",
+            "minLength" : 1
           }
         },
-        "required": [
-          "area",
-          "label"
-        ]
+        "required" : [ "area", "label" ]
       },
-      "TableResponse": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int64"
+      "ApiError" : {
+        "type" : "object",
+        "properties" : {
+          "timestamp" : {
+            "type" : "string",
+            "format" : "date-time"
           },
-          "label": {
-            "type": "string"
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
           },
-          "seats": {
-            "type": "integer",
-            "format": "int32"
+          "error" : {
+            "type" : "string"
           },
-          "area": {
-            "type": "string"
-          }
-        }
-      },
-      "ReservationRequest": {
-        "type": "object",
-        "properties": {
-          "tableId": {
-            "type": "integer",
-            "format": "int64"
+          "message" : {
+            "type" : "string"
           },
-          "date": {
-            "type": "string",
-            "format": "date"
-          },
-          "time": {
-            "type": "string",
-            "format": "time-local"
-          },
-          "partySize": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 1
-          },
-          "guestName": {
-            "type": "string",
-            "minLength": 1
-          },
-          "phone": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "required": [
-          "date",
-          "guestName",
-          "phone",
-          "tableId",
-          "time"
-        ]
-      },
-      "ReservationResponse": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "tableId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "date": {
-            "type": "string",
-            "format": "date"
-          },
-          "time": {
-            "type": "string",
-            "format": "time-local"
-          },
-          "partySize": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "guestName": {
-            "type": "string"
-          },
-          "phone": {
-            "type": "string"
-          }
-        }
-      },
-      "BookingRequest": {
-        "type": "object",
-        "properties": {
-          "date": {
-            "type": "string",
-            "format": "date"
-          },
-          "time": {
-            "type": "string",
-            "format": "time-local"
-          },
-          "partySize": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 1
-          },
-          "guestName": {
-            "type": "string",
-            "minLength": 1
-          },
-          "phone": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "required": [
-          "date",
-          "guestName",
-          "partySize",
-          "phone",
-          "time"
-        ]
-      },
-      "ApiError": {
-        "type": "object",
-        "properties": {
-          "timestamp": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "status": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "error": {
-            "type": "string"
-          },
-          "message": {
-            "type": "string"
-          },
-          "fields": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
+          "fields" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
             }
           }
         }
+      },
+      "TableResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "seats" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "area" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ReservationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "tableId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "time" : {
+            "type" : "string",
+            "format" : "time-local"
+          },
+          "partySize" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          },
+          "guestName" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "phone" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "date", "guestName", "phone", "tableId", "time" ]
+      },
+      "ReservationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "tableId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "time" : {
+            "type" : "string",
+            "format" : "time-local"
+          },
+          "partySize" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "guestName" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          }
+        }
+      },
+      "BookingRequest" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "time" : {
+            "type" : "string",
+            "format" : "time-local",
+            "description" : "Restaurant local time on a whole minute",
+            "example" : "19:30"
+          },
+          "partySize" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          },
+          "guestName" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "phone" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "date", "guestName", "partySize", "phone", "time" ]
       }
     }
   }
