@@ -7,7 +7,7 @@ Restarting restores the starter fixtures and clears all changes and retry keys.
 
 ## Running it
 
-Needs JDK 21 and Maven.
+Use JDK 21 and Maven (tested with 3.10.1). Run commands from the repository root.
 
 ```bash
 mvn spring-boot:run      # starts the API on http://localhost:8080
@@ -15,6 +15,17 @@ mvn clean verify         # run separately to test and package the API
 ```
 
 The API description is at `http://localhost:8080/swagger-ui.html`.
+
+### Updating the API description
+
+`mvn clean verify` checks the running contract against `openapi.json` without
+rewriting it. After an intentional contract change, start the updated API
+with `mvn spring-boot:run`. In a second terminal, run
+`mvn org.springdoc:springdoc-openapi-maven-plugin:generate`. This fetches
+`/v3/api-docs` from the local server on port 8080 into `target/openapi.json`.
+For a different port, append `-Dopenapi.port=9090` with the actual port.
+Review the differences, copy the approved export to the repository root,
+stop the server and run `mvn clean verify` again.
 
 ## Endpoints
 
@@ -36,11 +47,17 @@ The API description is at `http://localhost:8080/swagger-ui.html`.
 
 Use `POST /api/tables/{tableId}/reservations` for new bookings. The existing
 `POST /api/reservations` still works without a key and retains its original
-rules. It can still create overlaps. The new endpoint checks active bookings
+slot rules. It can still create overlaps. The new endpoint checks active bookings
 from both routes. Choose a whole minute in restaurant local time. An existing
 reservation at 19:30:45 blocks 19:30 for that table and date. New bookings
 reject nonzero seconds and fractions. Send partySize as a positive JSON
 integer. A value like 2.9 returns 400 and leaves the key and slot available.
+
+Both reservation request formats require 7 to 15 phone digits with an optional
+leading `+`. Clients that previously sent spaces, punctuation or arbitrary text
+must send digits in this format. A rejected phone returns 400 with `fields.phone`.
+Malformed IDs, invalid date filters and malformed JSON also use the shared
+field-level error response.
 
 Run this twice against a fresh server to simulate losing a confirmation.
 
@@ -48,7 +65,7 @@ Run this twice against a fresh server to simulate losing a confirmation.
 curl -i http://localhost:8080/api/tables/3/reservations \
   -H 'Content-Type: application/json' \
   -H 'Idempotency-Key: demo-booking' \
-  -d '{"date":"2027-06-18","time":"19:30","partySize":3,"guestName":"Demo Guest","phone":"0200000000"}'
+  -d '{"date":"2027-06-18","time":"19:30","partySize":3,"guestName":"Demo Guest","phone":"0000000000"}'
 ```
 
 The first response is 201. Repeating it gives 200 with the same reservation
@@ -60,8 +77,8 @@ client, generate a fresh random key for each booking and retain it on timeout.
 After a timeout, checking availability first would reject a diner's own
 successful booking. The service looks up the original confirmation first.
 It compares the parsed details and table ID so reordering JSON properties
-does not change the result. Both services lock the same table
-repository during writes. A seat change or deletion therefore cannot slip
+does not change the result. Both services use one shared
+`BookingWriteCoordinator` for writes. A seat change or deletion therefore cannot slip
 between the capacity check and saving a reservation. If a booking succeeds
 before a seat change, a retry still returns the original confirmation.
 Serializing writes limits throughput but keeps the decision atomic within

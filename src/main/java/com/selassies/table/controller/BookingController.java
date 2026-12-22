@@ -2,7 +2,6 @@ package com.selassies.table.controller;
 
 import com.selassies.table.dto.BookingRequest;
 import com.selassies.table.dto.ReservationResponse;
-import com.selassies.table.exception.InvalidBookingException;
 import com.selassies.table.service.ReservationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -16,12 +15,11 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import java.util.regex.Pattern;
+import static com.selassies.table.service.ReservationService.IDEMPOTENCY_KEY_HEADER;
+import static com.selassies.table.service.ReservationService.IDEMPOTENCY_KEY_PATTERN;
 
 @RestController
 public class BookingController {
-    private static final String KEY = "Idempotency-Key";
-    private static final String KEY_FORMAT = "[A-Za-z0-9_-]{1,128}";
     private final ReservationService service;
 
     public BookingController(ReservationService service) {
@@ -34,29 +32,14 @@ public class BookingController {
                     + "original confirmation, even after edits or cancellation. Keys reset on restart.")
     @BookingResponses
     public ResponseEntity<ReservationResponse> book(
-            @Parameter(schema = @Schema(type = "integer", format = "int64", minimum = "1"))
-            @PathVariable String tableId,
-            @Parameter(required = true, schema = @Schema(pattern = "^" + KEY_FORMAT + "$"))
-            @RequestHeader(value = KEY, required = false) String key,
+            @Parameter(description = "Positive table ID")
+            @PathVariable Long tableId,
+            @Parameter(required = true, schema = @Schema(pattern = "^" + IDEMPOTENCY_KEY_PATTERN + "$"))
+            @RequestHeader(value = IDEMPOTENCY_KEY_HEADER, required = false) String key,
             @Valid @RequestBody BookingRequest request) {
-        if (key == null || !Pattern.matches(KEY_FORMAT, key)) {
-            throw new InvalidBookingException(KEY, "Supply one key of 1 to 128 letters, digits, underscores or hyphens");
-        }
-        var result = service.book(positiveId(tableId), key, request);
+        var result = service.book(tableId, key, request);
         var location = ServletUriComponentsBuilder.fromCurrentContextPath()
                 .path("/api/reservations/{id}").buildAndExpand(result.reservation().id()).toUri();
         return ResponseEntity.status(result.replayed() ? 200 : 201).location(location).body(result.reservation());
-    }
-
-    private long positiveId(String value) {
-        try {
-            long id = Long.parseLong(value);
-            if (id > 0) {
-                return id;
-            }
-        } catch (NumberFormatException ignored) {
-            // Both malformed and out-of-range IDs use the same field error.
-        }
-        throw new InvalidBookingException("tableId", "Supply a positive integer");
     }
 }

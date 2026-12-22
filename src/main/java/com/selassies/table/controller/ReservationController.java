@@ -27,12 +27,17 @@ public class ReservationController {
     public ReservationController(ReservationService service) { this.service = service; }
 
     @GetMapping
+    @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Invalid date filter",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
     public List<ReservationResponse> list(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         return service.list(date);
     }
 
     @GetMapping("/{id}")
+    @ApiResponse(responseCode = "400", description = "Invalid resource ID",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
     @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "404", description = "Unknown resource",
             content = @Content(schema = @Schema(implementation = ApiError.class)))
@@ -63,6 +68,8 @@ public class ReservationController {
     }
 
     @DeleteMapping("/{id}")
+    @ApiResponse(responseCode = "400", description = "Invalid resource ID",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
     @ApiResponse(responseCode = "204", description = "No Content", content = @Content)
     @ApiResponse(responseCode = "404", description = "Unknown resource",
             content = @Content(schema = @Schema(implementation = ApiError.class)))

@@ -13,31 +13,34 @@ import java.util.List;
 public class TableService {
 
     private final DiningTableRepository tables;
+    private final BookingWriteCoordinator writes;
 
-    public TableService(DiningTableRepository tables) { this.tables = tables; }
+    public TableService(DiningTableRepository tables, BookingWriteCoordinator writes) {
+        this.tables = tables;
+        this.writes = writes;
+    }
 
     public List<TableResponse> list() { return tables.findAll().stream().map(TableService::toResponse).toList(); }
 
     public TableResponse get(Long id) { return toResponse(find(id)); }
 
     public TableResponse create(TableRequest request) {
-        synchronized (tables) {
-            return toResponse(tables.save(new DiningTable(null, request.label(), request.seats(), request.area())));
-        }
+        return writes.write(() -> toResponse(tables.save(
+                new DiningTable(null, request.label(), request.seats(), request.area()))));
     }
 
     public TableResponse update(Long id, TableRequest request) {
-        synchronized (tables) {
+        return writes.write(() -> {
             find(id);
             return toResponse(tables.save(new DiningTable(id, request.label(), request.seats(), request.area())));
-        }
+        });
     }
 
     public void delete(Long id) {
-        synchronized (tables) {
+        writes.write(() -> {
             find(id);
             tables.deleteById(id);
-        }
+        });
     }
 
     private DiningTable find(Long id) {

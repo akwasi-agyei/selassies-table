@@ -25,10 +25,15 @@ class OpenApiContractTest {
     void generatedContractMatchesSubmission() throws Exception {
         var response = mvc.perform(get("/v3/api-docs")).andExpect(status().isOk()).andReturn().getResponse();
         JsonNode spec = mapper.readTree(response.getContentAsByteArray());
-        Files.writeString(Path.of("target/openapi.json"), spec.toPrettyString() + "\n");
 
         var paths = spec.path("paths");
-        var booking = paths.path("/api/tables/{tableId}/reservations").path("post").path("responses");
+        var operation = paths.path("/api/tables/{tableId}/reservations").path("post");
+        var tableId = operation.path("parameters").valueStream()
+                .filter(parameter -> "tableId".equals(parameter.path("name").asString()))
+                .findFirst().orElseThrow();
+        assertThat(tableId.at("/schema/type").asString()).isEqualTo("integer");
+        assertThat(tableId.at("/schema/format").asString()).isEqualTo("int64");
+        var booking = operation.path("responses");
         assertThat(booking.propertyNames()).containsExactlyInAnyOrder("201", "200", "400", "404", "409");
         for (String code : new String[]{"201", "200"}) {
             assertThat(booking.path(code).path("headers").has("Location")).isTrue();
@@ -41,7 +46,10 @@ class OpenApiContractTest {
             assertThat(paths.path(collection).at("/post/responses").has("201")).isTrue();
             assertThat(paths.path(collection + "/{id}").at("/delete/responses").has("204")).isTrue();
         }
+        assertThat(paths.path("/api/reservations").at("/get/responses/400/content/application~1json/schema/$ref")
+                .asString()).isEqualTo("#/components/schemas/ApiError");
         var published = mapper.readTree(Files.readString(Path.of("openapi.json")));
-        assertThat(spec.equals(published)).as("Compare target/openapi.json with openapi.json").isTrue();
+        assertThat(spec).as("Review the OpenAPI export using the Maven goal in README.md")
+                .isEqualTo(published);
     }
 }

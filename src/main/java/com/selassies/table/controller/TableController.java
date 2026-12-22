@@ -28,6 +28,8 @@ public class TableController {
     public List<TableResponse> list() { return service.list(); }
 
     @GetMapping("/{id}")
+    @ApiResponse(responseCode = "400", description = "Invalid resource ID",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
     @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "404", description = "Unknown resource",
             content = @Content(schema = @Schema(implementation = ApiError.class)))
@@ -56,6 +58,8 @@ public class TableController {
     }
 
     @DeleteMapping("/{id}")
+    @ApiResponse(responseCode = "400", description = "Invalid resource ID",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
     @ApiResponse(responseCode = "204", description = "No Content", content = @Content)
     @ApiResponse(responseCode = "404", description = "Unknown resource",
             content = @Content(schema = @Schema(implementation = ApiError.class)))

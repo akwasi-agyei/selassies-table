@@ -22,6 +22,16 @@
           }
         } ],
         "responses" : {
+          "400" : {
+            "description" : "Invalid resource ID",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "OK",
             "content" : {
@@ -112,6 +122,16 @@
           }
         } ],
         "responses" : {
+          "400" : {
+            "description" : "Invalid resource ID",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "204" : {
             "description" : "No Content"
           },
@@ -142,6 +162,16 @@
           }
         } ],
         "responses" : {
+          "400" : {
+            "description" : "Invalid resource ID",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "OK",
             "content" : {
@@ -232,6 +262,16 @@
           }
         } ],
         "responses" : {
+          "400" : {
+            "description" : "Invalid resource ID",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "204" : {
             "description" : "No Content"
           },
@@ -323,11 +363,11 @@
         "parameters" : [ {
           "name" : "tableId",
           "in" : "path",
+          "description" : "Positive table ID",
           "required" : true,
           "schema" : {
             "type" : "integer",
-            "format" : "int64",
-            "minimum" : 1
+            "format" : "int64"
           }
         }, {
           "name" : "Idempotency-Key",
@@ -443,6 +483,16 @@
                   "items" : {
                     "$ref" : "#/components/schemas/ReservationResponse"
                   }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid date filter",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
                 }
               }
             }
@@ -597,7 +647,8 @@
           },
           "phone" : {
             "type" : "string",
-            "minLength" : 1
+            "minLength" : 1,
+            "pattern" : "^[+]?[0-9]{7,15}$"
           }
         },
         "required" : [ "date", "guestName", "phone", "tableId", "time" ]
@@ -657,7 +708,8 @@
           },
           "phone" : {
             "type" : "string",
-            "minLength" : 1
+            "minLength" : 1,
+            "pattern" : "^[+]?[0-9]{7,15}$"
           }
         },
         "required" : [ "date", "guestName", "partySize", "phone", "time" ]

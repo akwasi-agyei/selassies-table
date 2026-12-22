@@ -1,18 +1,25 @@
 package com.selassies.table;
 
+import com.selassies.table.controller.BookingController;
+import com.selassies.table.controller.ReservationController;
+import com.selassies.table.controller.TableController;
+import com.selassies.table.repository.DiningTableRepository;
 import com.selassies.table.repository.ReservationRepository;
 import com.selassies.table.repository.ReservationRepository.Action;
 import com.selassies.table.repository.ReservationRepository.Event;
+import com.selassies.table.service.BookingWriteCoordinator;
+import com.selassies.table.service.ReservationService;
+import com.selassies.table.service.TableService;
+import com.selassies.table.web.GlobalExceptionHandler;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -26,19 +33,27 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class BookingApiTest {
     private static final String PATH = "/api/tables/{tableId}/reservations";
-    private static final String KEY = "Idempotency-Key";
+    private static final String IDEMPOTENCY_KEY_HEADER = "Idempotency-Key";
     private static final String BODY = """
-            {"date":"2027-06-18","time":"19:30","partySize":3,"guestName":"Demo Guest","phone":"0200000000"}
+            {"date":"2027-06-18","time":"19:30","partySize":3,"guestName":"Demo Guest","phone":"0000000000"}
             """;
 
-    @Autowired private MockMvc mvc;
-    @Autowired private ReservationRepository reservations;
-    @Autowired private ObjectMapper mapper;
+    private final ObjectMapper mapper = new ObjectMapper();
+    private final ReservationRepository reservations = new ReservationRepository();
+    private MockMvc mvc;
+
+    @BeforeEach
+    void setUpApi() {
+        var tables = new DiningTableRepository();
+        var writes = new BookingWriteCoordinator();
+        var service = new ReservationService(reservations, tables, writes);
+        mvc = MockMvcBuilders.standaloneSetup(new BookingController(service),
+                        new ReservationController(service), new TableController(new TableService(tables, writes)))
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
+    }
 
     private ObjectNode booking() {
         return (ObjectNode) mapper.readTree(BODY);
@@ -53,14 +68,16 @@ class BookingApiTest {
     }
 
     private ResultActions book(String table, String key, String body) throws Exception {
-        return mvc.perform(post(PATH, table).header(KEY, key).contentType(MediaType.APPLICATION_JSON).content(body));
+        return mvc.perform(post(PATH, table).header(IDEMPOTENCY_KEY_HEADER, key).contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
     @Test
     void retryReturnsOriginalConfirmationAndCreatesOnlyOneBooking() throws Exception {
-        var first = book("3", "first", BODY).andExpect(status().isCreated())
-                .andExpect(header().string("Location", "http://localhost/api/reservations/3"))
-                .andExpect(jsonPath("$.id").value(3)).andReturn().getResponse();
+        var result = book("3", "first", BODY).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(3)).andReturn();
+        var first = result.getResponse();
+        var base = ServletUriComponentsBuilder.fromContextPath(result.getRequest()).build().toUriString();
+        assertThat(first.getHeader("Location")).isEqualTo(base + "/api/reservations/3");
         book("3", "first", BODY).andExpect(status().isOk())
                 .andExpect(header().string("Location", first.getHeader("Location")))
                 .andExpect(content().string(first.getContentAsString()));
@@ -105,7 +122,7 @@ class BookingApiTest {
     void reorderedFieldsAndEquivalentTimeReplayTheOriginal() throws Exception {
         book("3", "first", BODY).andExpect(status().isCreated());
         String reordered = """
-                {"phone":"0200000000","guestName":"Demo Guest","partySize":3,"time":"19:30:00","date":"2027-06-18"}
+                {"phone":"0000000000","guestName":"Demo Guest","partySize":3,"time":"19:30:00","date":"2027-06-18"}
                 """;
         book("3", "first", reordered).andExpect(status().isOk()).andExpect(jsonPath("$.id").value(3));
         assertThat(reservations.historyFor(3L)).hasSize(1);
@@ -135,7 +152,7 @@ class BookingApiTest {
     void requiresOneKey() throws Exception {
         mvc.perform(post(PATH, 3).contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fields['Idempotency-Key']").exists());
-        mvc.perform(post(PATH, 3).header(KEY, "one", "two").contentType(MediaType.APPLICATION_JSON).content(BODY))
+        mvc.perform(post(PATH, 3).header(IDEMPOTENCY_KEY_HEADER, "one", "two").contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fields['Idempotency-Key']").exists());
     }
 
@@ -176,6 +193,36 @@ class BookingApiTest {
     @ValueSource(strings = {"phone", "guestName"})
     void rejectsBlankContactFields(String field) throws Exception {
         assertRejected(booking().put(field, "  "), field);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"letters", "000000", "0000000000000000", "++0000000"})
+    void rejectsInvalidPhoneOnBothRoutes(String phone) throws Exception {
+        var body = booking().put("phone", phone);
+        assertRejected(body, "phone");
+        mvc.perform(post("/api/reservations").contentType(MediaType.APPLICATION_JSON)
+                        .content(body.put("tableId", 3).toString()))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fields.phone").exists());
+        assertThat(reservations.findAll()).hasSize(2);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0000000", "+000000000000000"})
+    void acceptsPhoneLengthBoundaries(String phone) throws Exception {
+        book("3", "phone", booking().put("phone", phone).toString()).andExpect(status().isCreated());
+    }
+
+    @Test
+    void invalidDateFilterReturnsFieldError() throws Exception {
+        mvc.perform(get("/api/reservations").param("date", "not-a-date"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.fields.date").exists());
+    }
+
+    @Test
+    void malformedLegacyBodyReturnsFieldError() throws Exception {
+        mvc.perform(post("/api/reservations").contentType(MediaType.APPLICATION_JSON).content("{"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fields.body").exists());
     }
 
     @Test
