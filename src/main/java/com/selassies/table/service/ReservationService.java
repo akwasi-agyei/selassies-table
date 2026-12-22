@@ -1,10 +1,10 @@
 package com.selassies.table.service;
 
 import com.selassies.table.dto.BookingRequest;
-import com.selassies.table.exception.BookingConflictException;
-import com.selassies.table.exception.InvalidBookingException;
 import com.selassies.table.dto.ReservationRequest;
 import com.selassies.table.dto.ReservationResponse;
+import com.selassies.table.exception.BookingConflictException;
+import com.selassies.table.exception.InvalidBookingException;
 import com.selassies.table.exception.NotFoundException;
 import com.selassies.table.model.Reservation;
 import com.selassies.table.repository.DiningTableRepository;
@@ -12,6 +12,7 @@ import com.selassies.table.repository.ReservationRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -34,28 +35,37 @@ public class ReservationService {
 
     public record BookingResult(ReservationResponse reservation, boolean replayed) {}
 
-    // All reservation writes share the singleton service lock, including legacy CRUD.
-    public synchronized BookingResult book(Long tableId, String key, BookingRequest request) {
-        var receipt = reservations.findReceipt(key);
-        if (receipt.isPresent()) {
-            return replay(receipt.get(), tableId, request);
-        }
+    // Both services lock the same table repository through each check and write.
+    public BookingResult book(Long tableId, String key, BookingRequest request) {
+        synchronized (tables) {
+            if (!request.time().equals(request.time().truncatedTo(ChronoUnit.MINUTES))) {
+                throw new InvalidBookingException("time", "Specify a whole minute, for example 19:30");
+            }
+            var receipt = reservations.findReceipt(key);
+            if (receipt.isPresent()) {
+                return replay(receipt.get(), tableId, request);
+            }
 
+            checkAvailability(tableId, request);
+            Reservation saved = reservations.save(new Reservation(null, tableId, request.date(),
+                    request.time(), request.partySize(), request.guestName(), request.phone()));
+            reservations.rememberReceipt(key, saved);
+            return new BookingResult(toResponse(saved), false);
+        }
+    }
+
+    private void checkAvailability(Long tableId, BookingRequest request) {
         var table = tables.findById(tableId)
                 .orElseThrow(() -> new NotFoundException("Table " + tableId + " not found"));
         if (request.partySize() > table.getSeats()) {
             throw new InvalidBookingException("partySize", "Table seats at most " + table.getSeats());
         }
         boolean occupied = reservations.findByDate(request.date()).stream()
-                .anyMatch(r -> r.getTableId().equals(tableId) && r.getTime().equals(request.time()));
+                .anyMatch(r -> r.getTableId().equals(tableId)
+                        && r.getTime().truncatedTo(ChronoUnit.MINUTES).equals(request.time()));
         if (occupied) {
             throw new BookingConflictException("Table is already reserved for this slot");
         }
-
-        Reservation saved = reservations.save(new Reservation(null, tableId, request.date(),
-                request.time(), request.partySize(), request.guestName(), request.phone()));
-        reservations.rememberReceipt(key, saved);
-        return new BookingResult(toResponse(saved), false);
     }
 
     private BookingResult replay(Reservation original, Long tableId, BookingRequest request) {
@@ -67,24 +77,30 @@ public class ReservationService {
         return new BookingResult(toResponse(original), true);
     }
 
-    public synchronized ReservationResponse create(ReservationRequest request) {
-        requireTable(request.tableId());
-        Reservation saved = reservations.save(new Reservation(null, request.tableId(), request.date(),
-                request.time(), request.partySize(), request.guestName(), request.phone()));
-        return toResponse(saved);
+    public ReservationResponse create(ReservationRequest request) {
+        synchronized (tables) {
+            requireTable(request.tableId());
+            Reservation saved = reservations.save(new Reservation(null, request.tableId(), request.date(),
+                    request.time(), request.partySize(), request.guestName(), request.phone()));
+            return toResponse(saved);
+        }
     }
 
-    public synchronized ReservationResponse update(Long id, ReservationRequest request) {
-        find(id);
-        requireTable(request.tableId());
-        Reservation saved = reservations.save(new Reservation(id, request.tableId(), request.date(),
-                request.time(), request.partySize(), request.guestName(), request.phone()));
-        return toResponse(saved);
+    public ReservationResponse update(Long id, ReservationRequest request) {
+        synchronized (tables) {
+            find(id);
+            requireTable(request.tableId());
+            Reservation saved = reservations.save(new Reservation(id, request.tableId(), request.date(),
+                    request.time(), request.partySize(), request.guestName(), request.phone()));
+            return toResponse(saved);
+        }
     }
 
-    public synchronized void delete(Long id) {
-        find(id);
-        reservations.deleteById(id);
+    public void delete(Long id) {
+        synchronized (tables) {
+            find(id);
+            reservations.deleteById(id);
+        }
     }
 
     private Reservation find(Long id) {

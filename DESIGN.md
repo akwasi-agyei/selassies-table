@@ -31,12 +31,12 @@ Idempotency-Key: <client-generated-uuid>
 {"date":"2027-06-18","time":"19:30","partySize":3,"guestName":"Demo Guest","phone":"0200000000"}
 ```
 
-1. **Validate the input.** Require a positive table ID, a date and time, a positive integer party size, nonblank guest name and phone, and one case-sensitive key of 1–128 ASCII letters, digits, underscores or hyphens.
-2. **First attempt.** For an unused key, check that table 3 exists, seats three and is free. An active reservation from either route occupies the exact table, restaurant-local date and time. The brief gives no dining duration, so we assume exact start times.
+1. **Validate the input.** Require a positive table ID, a date and time, a positive JSON integer party size, nonblank guest name and phone, and one case-sensitive key of 1–128 ASCII letters, digits, underscores or hyphens.
+2. **First attempt.** For an unused key, check that table 3 exists, seats three and is free. A slot is one table, restaurant-local date and start minute. Accept 19:30 or 19:30:00. Reject nonzero seconds and fractions with 400 so callers cannot bypass occupancy by shifting a timestamp slightly. An existing 19:30:45 booking blocks 19:30. The brief specifies no dining duration.
 3. **Save before replying.** Suppose the server assigns reservation 42. It stores the booking, a dated creation event and a receipt linking the key to the request and response in memory before releasing the service lock. It returns **201** with the reservation and `Location: /api/reservations/42`. Failed attempts leave the key available.
 4. **Retry after timeout.** After validation, look up the key across all tables **before checking availability**. Compare the table ID and all five parsed body fields. JSON property order is irrelevant. A match returns **200** with the same body and Location. There is still one booking, one creation event and one receipt. Changed input gets a distinct **409** key-reuse message.
 
-In a single running server, the reservation service serializes booking writes from lookup through receipt storage. This prevents simultaneous requests from both seeing a free slot. Errors use the existing `ApiError` format with `timestamp`, `status`, `error`, `message` and `fields`. A 400 identifies corrections such as the seat limit in `fields.partySize`. A 404 or 409 leaves `fields` empty.
+In a single running server, table and reservation changes share one lock from lookup through the final write. This prevents simultaneous requests from both seeing a free slot. Errors use the existing `ApiError` format with `timestamp`, `status`, `error`, `message` and `fields`. A 400 identifies corrections such as the seat limit in `fields.partySize`. A 404 or 409 leaves `fields` empty.
 
 ## After a change or cancellation
 

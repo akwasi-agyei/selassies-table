@@ -21,17 +21,23 @@ public class TableService {
     public TableResponse get(Long id) { return toResponse(find(id)); }
 
     public TableResponse create(TableRequest request) {
-        return toResponse(tables.save(new DiningTable(null, request.label(), request.seats(), request.area())));
+        synchronized (tables) {
+            return toResponse(tables.save(new DiningTable(null, request.label(), request.seats(), request.area())));
+        }
     }
 
     public TableResponse update(Long id, TableRequest request) {
-        find(id);
-        return toResponse(tables.save(new DiningTable(id, request.label(), request.seats(), request.area())));
+        synchronized (tables) {
+            find(id);
+            return toResponse(tables.save(new DiningTable(id, request.label(), request.seats(), request.area())));
+        }
     }
 
     public void delete(Long id) {
-        find(id);
-        tables.deleteById(id);
+        synchronized (tables) {
+            find(id);
+            tables.deleteById(id);
+        }
     }
 
     private DiningTable find(Long id) {
